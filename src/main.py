@@ -4,10 +4,13 @@ from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 import time
 from datetime import datetime, timezone
+import re
+import json
 
 current_url = "https://books.toscrape.com/catalogue/"
 link_list = []
 all_books = []
+clean_records = []
 
 for page_count in range(1,4):  
     os.makedirs("cache", exist_ok=True)
@@ -99,3 +102,41 @@ for raw_count in range(1, len(link_list) + 1):
 
 print(f"details_pages ={len(all_books)}")
 print(f"First raw record: {all_books[0]}")
+
+errors = []
+
+for book in all_books:
+    try:
+        title = book['title'].strip()
+        price_gbp = float(book['price_text'].lstrip('Â£ ').strip())
+        stock = int(re.findall(r"\d+", book['availability_text'])[0])
+        description = book['description'].strip()
+        str_to_number = {
+            "One":1,
+            "Two":2,
+            "Three":3,
+            "Four":4,
+            "Five":5
+        }
+        numerical_ratings = str_to_number[book['rating_text']]
+        new_dict = {}
+        new_dict.update({
+                "title": title,
+                "product_url": book['product_url'],
+                "price": price_gbp,
+                "stock": stock,
+                "rating": numerical_ratings,
+                "description": description,
+                "source_page": book['source_page'],
+                "fetched_at": book['fetched_at']
+            })
+        clean_records.append(new_dict)
+    except Exception as e:
+        errors.append({
+            "Error_type": type(e)
+        })
+
+with open("books.json", "w", encoding="utf-8") as f:
+    json.dump(clean_records, f, indent=2)
+with open("errors.json", "w", encoding="utf-8") as f:
+    json.dump(errors, f, indent=2)
