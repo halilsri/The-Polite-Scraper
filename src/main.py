@@ -97,8 +97,6 @@ for page_count in range(1,4):
                 failed_pages = failed_pages + 1
                 continue
 
-link_list.append("https://books.toscrape.com/catalogue/this-book-does-not-exist-404_9999/index.html")
-
 for raw_count in range(1, len(link_list) + 1):
     url = link_list[raw_count-1]
     headers = {'user-agent':'FlyRankInternship-A9/1.0 (+https://github.com/halilsri/The-Polite-Scraper)'}
